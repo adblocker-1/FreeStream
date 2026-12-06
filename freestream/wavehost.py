@@ -33,7 +33,11 @@ WAVE_APP_FILE = wavemic.WAVE_APP_FILE
 
 
 def make_icon(size=256):
-    """Symbol: Mikrofon mit Pegelbalken."""
+    """App-Symbol von FreeWave (freestream/appicons); fehlt die Datei, das gezeichnete Ersatzsymbol."""
+    from . import appicons
+    img = appicons.load("wave", size)
+    if img is not None:
+        return img
     from PIL import Image, ImageDraw
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)

@@ -49,6 +49,11 @@ icons() {  # icons <Symbolname> <Modul mit make_icon>
         python3 -c "import sys;sys.path.insert(0,'$ROOT');from freestream.$2 import make_icon;make_icon($sz).save(sys.argv[1])" \
             "$PKG/usr/share/icons/hicolor/${sz}x${sz}/apps/$1.png"
     done
+    # dazu das Symbol als Vektorgrafik (scharf in jeder Größe)
+    if [ -f "$ROOT/freestream/appicons/$1.svg" ]; then
+        mkdir -p "$PKG/usr/share/icons/hicolor/scalable/apps"
+        cp "$ROOT/freestream/appicons/$1.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/$1.svg"
+    fi
 }
 
 freedeck_desktop() {  # freedeck_desktop <Exec-Befehl> <Symbol>
