@@ -12,10 +12,19 @@ import gc  # noqa: E402
 
 import pytest  # noqa: E402
 
+from freestream import theme  # noqa: E402
+
+# Automatische Speicherbereinigung in der ganzen Testsuite aus: Hintergrund-Threads früherer Test-Fenster
+# (FreeWave-Arbeits-Thread, Ducking, …) laufen weiter, und räumt die Bereinigung in einem davon Tk-Objekte
+# auf, stürzt Tcl ab („Fatal Python error: Aborted“) oder meldet „main thread is not in main loop“.
+# Aufgeräumt wird nach jedem Test im Haupt-Thread (unten).
+theme.GC_AUTO_AFTER_CLOSE = False
+gc.disable()
+
 
 @pytest.fixture(autouse=True)
 def _collect_tk_images():
-    """Nach jedem Test im Haupt-Thread aufräumen.
+    """Nach jedem Test im Haupt-Thread aufräumen (die automatische Bereinigung ist aus, siehe oben).
 
     Sonst räumt der Garbage Collector Tk-Bilder eines schon geschlossenen Fensters irgendwann
     in einem Hintergrund-Thread des nächsten Tests auf – der Tk-Aufruf aus dem falschen Thread
@@ -26,7 +35,7 @@ def _collect_tk_images():
     for w in list(system.PulseWatch.instances):
         w.stop()
     gc.collect()
-    gc.enable()  # theme.gc_in_main_thread schaltet sie ab, solange ein Fenster lebt
+    gc.disable()  # ein Test kann sie eingeschaltet haben – für die nächsten wieder aus (siehe oben)
 
 
 @pytest.fixture(autouse=True)

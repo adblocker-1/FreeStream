@@ -127,11 +127,13 @@ def test_pulse_watch_gives_up_when_pactl_exits_at_once(tmp_path, monkeypatch):
 
 
 @pytest.mark.skipif(not os.environ.get("DISPLAY"), reason="braucht X")
-def test_gc_runs_in_main_thread_while_window_lives():
+def test_gc_runs_in_main_thread_while_window_lives(monkeypatch):
     import gc
     import tkinter as tk
 
     from freestream import theme
+    monkeypatch.setattr(theme, "GC_AUTO_AFTER_CLOSE", True)  # wie im Programm (die Testsuite schaltet es ab)
+    gc.enable()
     root = tk.Tk()
     theme.gc_in_main_thread(root)
     assert not gc.isenabled()  # kein Aufräumen in Arbeits-Threads (Tk-Objekte dort freigeben hängt)
