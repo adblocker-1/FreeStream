@@ -475,6 +475,7 @@ def _rust_release(version="9.1.0", distros=("ubuntu-24.04", "debian-12"), data=b
 
 
 def test_edition_setting(home, monkeypatch):
+    monkeypatch.setattr(updater, "RUST_PAUSED", False)  # Verhalten, wenn Rust wieder aktiv ist
     monkeypatch.delenv("FREESTREAM_EDITION", raising=False)
     assert updater.edition() == "python"
     updater.set_edition("rust")
@@ -513,6 +514,7 @@ def test_packages_for_edition():
 
 
 def test_redirect_to_rust(home, monkeypatch):
+    monkeypatch.setattr(updater, "RUST_PAUSED", False)  # Verhalten, wenn Rust wieder aktiv ist
     calls = []
     monkeypatch.setattr(updater.os, "execv", lambda exe, argv: calls.append(argv))
     monkeypatch.setattr(updater, "rust_program", lambda name: f"/usr/bin/{name}-rs")
@@ -530,3 +532,32 @@ def test_redirect_to_rust(home, monkeypatch):
     monkeypatch.setenv("FREESTREAM_PYTHON", "1")
     updater.redirect_to_rust("freedeck", [])
     assert len(calls) == 3
+
+
+def test_rust_paused(home, monkeypatch):
+    """Rust (Beta) pausiert: immer Python, eine gespeicherte Rust-Wahl wird beim Start zurückgesetzt."""
+    assert updater.RUST_PAUSED
+    calls = []
+    monkeypatch.setattr(updater.os, "execv", lambda exe, argv: calls.append(argv))
+    monkeypatch.setattr(updater, "rust_program", lambda name: f"/usr/bin/{name}-rs")
+    monkeypatch.delenv("FREESTREAM_PYTHON", raising=False)
+    monkeypatch.setenv("FREESTREAM_EDITION", "rust")
+    assert updater.edition() == "python"
+    updater._write_config("edition", "rust")
+    updater.redirect_to_rust("freedeck", [])
+    updater.redirect_to_rust("freewave", [])
+    assert calls == []  # nichts startet die Rust-Programme
+    assert updater._read_config()["edition"] == "python"
+
+
+def test_update_dialog_without_edition_choice_while_paused(home):
+    import tkinter as tk
+    from freestream import updateui
+    root = tk.Tk()
+    try:
+        up = updater.release_update(_rust_release(), {"freestream": "0.16.0"}, current="0.16.0")
+        dlg = updateui.UpdateDialog(root, up, "FreeDeck", lambda: None)
+        assert not hasattr(dlg, "edition_switch") and dlg.edition == "python"
+        dlg.destroy()
+    finally:
+        root.destroy()
