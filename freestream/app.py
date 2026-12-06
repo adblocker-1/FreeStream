@@ -53,7 +53,11 @@ def running_instance(name=APP_FILE):
 
 
 def make_icon(size=256):
-    """App-Symbol: dunkles Stream Deck mit bunten Tasten."""
+    """App-Symbol von FreeDeck (freestream/appicons); fehlt die Datei, das gezeichnete Ersatzsymbol."""
+    from . import appicons
+    img = appicons.load("deck", size)
+    if img is not None:
+        return img
     from PIL import Image, ImageDraw
     img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)

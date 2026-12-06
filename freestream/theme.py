@@ -1279,6 +1279,11 @@ def gradient_mark(master, size, kind="deck"):
     cache = _img_cache(master)
     key = ("mark", size, kind)
     if key not in cache:
+        from . import appicons
+        icon = appicons.load(kind, size)
+        if icon is not None:  # das App-Symbol selbst
+            cache[key] = ImageTk.PhotoImage(icon, master=master)
+            return cache[key]
         a, b = (("#5b7cff", "#8a5cff") if kind == "deck" else ("#22c3ee", "#c084fc"))
         k = 4
         S = size * k
