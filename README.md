@@ -48,16 +48,12 @@ install it after you confirm (can be switched off in **Settings**).
 **Uninstall:** `sudo apt remove freestream` (or `freedeck` / `freewave`); your
 profiles stay in `~/.local/share/freestream`.
 
-### Preview: without Python (Rust)
+### Rust version: paused
 
-Since 0.39 there is also a native version of FreeDeck and FreeWave written in Rust. It needs no
-Python, starts faster and uses less memory. Download `freedeck-rs_<version>_amd64_<system>.deb` for
-your system (`ubuntu-26.04`, `ubuntu-24.04`, `debian-13`, `debian-12` or `ubuntu-22.04`) and start **FreeDeck (Rust)** or
-**FreeWave (Rust)** from the menu. It installs next to the Python packages and uses the **same
-profiles and settings**, so you can switch back and forth. Quit the Python FreeDeck first – only one
-program can use the deck at a time. Details: [rust/README.md](rust/README.md).
-
-![FreeDeck (Rust)](docs/images/rust-freedeck.png)
+From 0.39 to 0.40 there was also a preview of FreeDeck and FreeWave written in Rust (`freedeck-rs`).
+It is **paused since 0.41**: releases contain only the Python packages again, the update window no
+longer offers the choice, and anyone who had picked Rust gets the Python programs again with the next
+update – profiles and settings stay as they are. The Rust code stays in [rust/](rust/README.md) for later.
 
 > **Status:** version 0.28, tested with simulated devices of every model.
 > Tests on real hardware are still pending; reports are welcome.

@@ -50,7 +50,7 @@ def start(root, app, restart):
                        app=app, icon="system-software-update")
     if not updater.installed_packages():
         return
-    if version and "edition" not in updater._read_config():
+    if version and "edition" not in updater._read_config() and not updater.RUST_PAUSED:
         # erstes Update mit der Wahl Python/Rust: einmal fragen, welche Programme laufen sollen
         _ask_edition(root, app, restart)
         return
@@ -275,9 +275,10 @@ class UpdateDialog(Dialog):
         self.auto.pack(side="left")
         label(row, _("Check for updates every time {app} starts").format(app=app), 10).pack(side="left", padx=10)
 
-        # Welche Programme: Python oder Rust (Beta) – gilt für FreeDeck und FreeWave
+        # Welche Programme: Python oder Rust (Beta) – gilt für FreeDeck und FreeWave (solange Rust pausiert ist,
+        # gibt es keine Wahl)
         self.edition = "python"
-        if not rollback:
+        if not rollback and not updater.RUST_PAUSED:
             erow = tk.Frame(b, bg=COL["bg"])
             erow.pack(fill="x", pady=(14, 0))
             label(erow, _("Program"), 10).pack(side="left", padx=(0, 12))

@@ -51,6 +51,10 @@ CHANNELS = ("stable", "beta")
 # Welche Ausgabe läuft: die Python-Programme oder die Rust-Programme (Beta, Paket freedeck-rs mit
 # /usr/bin/freedeck-rs und /usr/bin/freewave-rs). Wählbar im Update-Dialog (config.json "edition").
 EDITIONS = ("python", "rust")
+# Rust (Beta) ist pausiert: keine Rust-Pakete in den Releases, keine Wahl im Update-Fenster, und wer Rust
+# gewählt hatte, bekommt wieder die Python-Programme. Der Rust-Code bleibt im Projekt; zum Wiederaufnehmen
+# hier auf False setzen (und rust.yml beim Release wieder mit release=true starten).
+RUST_PAUSED = True
 RUST_PACKAGE = "freedeck-rs"
 RUST_PROGRAMS = {"freedeck": "freedeck-rs", "freewave": "freewave-rs"}
 
@@ -95,6 +99,8 @@ def set_channel(ch):
 
 def edition():
     """Gewählte Ausgabe: "python" (Standard) oder "rust". FREESTREAM_EDITION überschreibt sie für einen Start."""
+    if RUST_PAUSED:
+        return "python"
     e = os.environ.get("FREESTREAM_EDITION") or _read_config().get("edition")
     return e if e in EDITIONS else "python"
 
@@ -113,6 +119,11 @@ def redirect_to_rust(name, argv):
     """Rust gewählt: die Python-Programme starten stattdessen die Rust-Programme (Menü, Autostart, Neustart
     nach dem Update). Nur Fenster und Hintergrunddienst, die Kommandozeile bleibt Python.
     FREESTREAM_PYTHON=1 erzwingt Python. Kehrt nur zurück, wenn nichts umgeleitet wird."""
+    if RUST_PAUSED:
+        if _read_config().get("edition") == "rust":  # Rust pausiert: dauerhaft zurück zu Python
+            log.info("Rust edition is paused: switching back to the Python programs")
+            set_edition("python")
+        return
     if os.environ.get("FREESTREAM_PYTHON") or edition() != "rust":
         return
     exe = rust_program(name)
