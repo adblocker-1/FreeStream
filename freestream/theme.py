@@ -60,6 +60,12 @@ GC_YOUNG_MS = 1000     # junge Objekte (Generation 0/1) aufräumen
 GC_FULL_EVERY = 30     # jede 30. Runde alles
 
 
+# Beim Schließen des Fensters die automatische Speicherbereinigung wieder einschalten. Die Testsuite schaltet
+# das ab: dort laufen Hintergrund-Threads früherer Test-Fenster weiter und dürfen nie aufräumen (Tk-Objekte
+# aus dem falschen Thread freigeben lässt Tcl abstürzen).
+GC_AUTO_AFTER_CLOSE = True
+
+
 def gc_in_main_thread(root):
     """Speicher nur noch im Tk-Hauptthread aufräumen, solange das Fenster lebt.
 
@@ -87,7 +93,8 @@ def gc_in_main_thread(root):
     def destroyed(e):
         if e.widget is root:
             gc.collect()
-            gc.enable()
+            if GC_AUTO_AFTER_CLOSE:
+                gc.enable()
     root.bind("<Destroy>", destroyed, add="+")
     root.after(GC_YOUNG_MS, tick)
 
